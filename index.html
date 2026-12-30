@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f0eb">
+<title>Lisa Caman — Portfolio</title>
+<style>
+:root{--orange:#e66f35;--pale:#e7c2ae;--ink:#54342b;--paper:#f5f0eb}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Georgia,"Times New Roman",serif;background:#211b19;color:var(--ink)}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:18px}
+.site{width:min( min(100%, 1440px), calc((100vh - 36px) * 1.7778));}
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--paper);box-shadow:0 18px 60px #0007}
+#page{display:block;width:100%;height:100%;object-fit:contain;opacity:1;transition:opacity .22s ease, transform .22s ease}
+#page.fade{opacity:0;transform:translateY(5px)}
+.hotspot{position:absolute;display:block;border-radius:10px;outline:0;cursor:pointer}
+.hotspot:focus-visible{outline:3px solid var(--orange);outline-offset:2px;background:#e66f3520}
+.skills-link{z-index:2}
+.footer{position:absolute;z-index:5;left:0;right:0;bottom:0;height:6.4%;min-height:34px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:0 2.8%;background:rgba(246,241,236,.97);border-top:1.5px solid var(--orange)}
+.footer a{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(3px,.6vw,10px);color:#d9ad98;text-decoration:none;text-transform:uppercase;letter-spacing:.025em;font-size:clamp(8px,1.05vw,15px);font-weight:600;white-space:nowrap;transition:color .18s ease, transform .18s ease}
+.footer a::before{content:"✹";font-size:1.15em;color:inherit}
+.footer a:hover,.footer a:focus-visible{color:#bd6b40;transform:translateY(-1px)}
+.footer a.active{color:var(--orange)}
+.footer a:focus-visible{outline:2px solid var(--orange);outline-offset:-4px}
+
+.video-hotspot{position:absolute;z-index:6;left:5.7%;top:35%;width:14.8%;height:42.5%;overflow:hidden;border-radius:12px;background:#171311;box-shadow:0 3px 14px #2b1c1780}
+.video-hotspot video{width:100%;height:100%;display:block;object-fit:cover}
+.video-hotspot .play-cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0002;color:white;font:700 28px system-ui;cursor:pointer;text-shadow:0 2px 6px #000}
+.video-hotspot.playing .play-cover{display:none}
+.back-skills{position:absolute;z-index:7;left:1.5%;top:1.8%;display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #d88a63;border-radius:30px;background:rgba(255,249,243,.96);color:#b9572e;text-decoration:none;font:600 clamp(9px,1vw,13px) system-ui,sans-serif;box-shadow:0 3px 12px #5b2d1c24;transition:transform .22s ease,background .22s ease}
+.back-skills:hover{transform:translateX(-4px);background:#fff}
+.back-skills .arrow{font-size:20px;line-height:12px}
+.hint{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);color:#e8dcd4;font:12px system-ui,sans-serif;opacity:.72}
+@media(max-width:600px){body{padding:0;align-items:center;background:var(--paper)}.site{width:100%;}.stage{box-shadow:none}.footer{padding:0 1%;height:8%;}.footer a{font-size:clamp(6px,1.8vw,10px);letter-spacing:0}.footer a::before{display:none}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){#page,.footer a{transition:none}}
+</style>
+</head>
+<body>
+<main class="site" aria-label="Portfolio de Lisa Caman">
+  <div class="stage" id="stage">
+    <img id="page" src="assets/page-01.jpg" alt="Portfolio de Lisa Caman, page d’accueil">
+    <div id="skillHotspots"></div>
+    <nav class="footer" aria-label="Navigation principale">
+      <a href="#2" data-page="2">À propos</a>
+      <a href="#3" data-page="3">Mes expériences</a>
+      <a href="#4" data-page="4">Compétences</a>
+      <a href="#11" data-page="11">Loisirs</a>
+      <a href="#12" data-page="12">Contact</a>
+    </nav>
+  </div>
+</main>
+<script>
+const img=document.getElementById('page');
+const stage=document.getElementById('stage');
+const skillLayer=document.getElementById('skillHotspots');
+const nav=[...document.querySelectorAll('.footer a')];
+let current=1;
+const labels={1:"Page d’accueil",2:"À propos",3:"Mes expériences professionnelles",4:"Accueil des compétences",5:"Compétences linguistiques",6:"Compétences professionnelles — SAE chocolats",7:"Compétences professionnelles — SAE chocolats",8:"Compétences professionnelles — SAE Futura Park",9:"Compétences personnelles",10:"Compétences informatiques",11:"Loisirs",12:"Contact"};
+function addHotspot(x,y,w,h,target,label){
+ const a=document.createElement('a');a.className='hotspot skills-link';a.href='#'+target;
+ a.style.left=x+'%';a.style.top=y+'%';a.style.width=w+'%';a.style.height=h+'%';
+ a.setAttribute('aria-label',label);a.title=label;skillLayer.appendChild(a);
+}
+function setPage(n){
+ n=Math.max(1,Math.min(12,Number(n)||1));
+ const previous=current, direction=n>=previous?1:-1; current=n;
+ img.style.setProperty('--slide',(direction*48)+'px');
+ img.style.setProperty('--enter',(-direction*48)+'px');
+ img.classList.remove('enter'); img.classList.add('fade'); stage.classList.add('changing');
+ window.setTimeout(()=>{
+  img.onload=()=>{img.classList.remove('fade');img.classList.add('enter');stage.classList.remove('changing');};
+  img.src=`assets/page-${String(n).padStart(2,'0')}.jpg`; img.alt=labels[n]+' — Portfolio de Lisa Caman';
+  if(img.complete){img.classList.remove('fade');img.classList.add('enter');stage.classList.remove('changing');}
+ },260);
+ const activePage=(n>=5&&n<=10)?4:n;
+ nav.forEach(a=>a.classList.toggle('active',n!==1&&Number(a.dataset.page)===activePage));
+ skillLayer.innerHTML='';
+ if(n===4){
+  addHotspot(14,12,31,34,5,'Compétences linguistiques');
+  addHotspot(61,12,31,34,10,'Compétences informatiques');
+  addHotspot(14,53,31,35,6,'Compétences professionnelles');
+  addHotspot(61,53,31,35,9,'Compétences personnelles');
+ }
+ if(n>=5&&n<=10){
+  const back=document.createElement('a'); back.href='#4'; back.className='back-skills';
+  back.innerHTML='<span class="arrow">←</span> Retour aux compétences';
+  back.setAttribute('aria-label','Retour à la première page des compétences');
+  skillLayer.appendChild(back);
+ }
+ if(n===11){
+  const wrap=document.createElement('div'); wrap.className='video-hotspot';
+  const video=document.createElement('video'); video.src='assets/loisirs-danse.mp4';
+  video.controls=true; video.playsInline=true; video.preload='metadata';
+  video.setAttribute('aria-label','Vidéo de danse de Lisa');
+  const cover=document.createElement('button'); cover.type='button'; cover.className='play-cover';
+  cover.setAttribute('aria-label','Lire la vidéo'); cover.textContent='▶';
+  cover.addEventListener('click',async()=>{try{await video.play();wrap.classList.add('playing')}catch(e){}});
+  video.addEventListener('play',()=>wrap.classList.add('playing'));
+  video.addEventListener('pause',()=>wrap.classList.remove('playing'));
+  wrap.append(video,cover); skillLayer.appendChild(wrap);
+ }
+ if(n===12){
+  const external=[
+   {x:33.85,y:26.7,w:4.1,h:7.3,url:'https://drive.google.com/file/d/1-MRXeVFjoO1ElyL7EnyzRinbf6l9Udpv/view?usp=sharing',label:'Ouvrir ou télécharger le CV'},
+   {x:33.85,y:41.7,w:4.1,h:7.3,url:'https://drive.google.com/file/d/1h5DXus4ZTDJ0WIP7yhfVEdqAO2_WZ_wD/view?usp=sharing',label:'Ouvrir ou télécharger la lettre de motivation'},
+   {x:33.85,y:55.7,w:4.1,h:7.3,url:'https://www.linkedin.com/feed/',label:'Ouvrir LinkedIn'}
+  ];
+  external.forEach(item=>{const a=document.createElement('a');a.className='hotspot';a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
+   a.style.left=item.x+'%';a.style.top=item.y+'%';a.style.width=item.w+'%';a.style.height=item.h+'%';
+   a.setAttribute('aria-label',item.label);a.title=item.label;skillLayer.appendChild(a);});
+ }
+}
+function go(){setPage(location.hash.slice(1)||1)}
+document.querySelectorAll('.footer a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();location.hash=a.dataset.page;}));
+window.addEventListener('hashchange',go);
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight')location.hash=Math.min(12,current+1);
+ if(e.key==='ArrowLeft')location.hash=Math.max(1,current-1);
+});
+go();
+</script>
+</body>
+</html>
